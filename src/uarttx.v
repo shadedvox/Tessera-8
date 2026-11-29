@@ -48,6 +48,6 @@ module uarttx ( input clk , input rstn , input txt , input txs , input [7:0] txd
             endcase
         end
     end
-    assign txr = (s == IDL && ~txs);
+    assign txr = (s == IDL);
 endmodule
 `default_nettype wire

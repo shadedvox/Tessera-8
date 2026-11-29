@@ -13,6 +13,7 @@ OP = {
     "CALL": 0x5A, "RET": 0x5B,
     "JMP": 0x60, "JZ": 0x61, "JNZ": 0x62, "JC": 0x63,
     "JNC": 0x64, "JLT": 0x65, "JGE": 0x66,
+    "EXEC": 0x67
 }
 
 regs = ["A", "B", "H", "L"]

@@ -77,7 +77,7 @@ module tt_um_Tessera8 (
         .tx1(b_tx1)
     );
 
-    uarttx tx (
+    uarttx u_tx (
         .clk(clk),
         .rstn(rst_n),
         .txt(b_tx1),
@@ -87,7 +87,7 @@ module tt_um_Tessera8 (
         .txr(ut_txr)
     );
 
-    uartrx rx (
+    uartrx u_rx (
         .clk(clk),
         .rstn(rst_n),
         .rx16(b_rx16),

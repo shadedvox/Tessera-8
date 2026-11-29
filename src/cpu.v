@@ -1,7 +1,7 @@
 `default_nettype none
 module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd , output reg [15:0] addr , output reg rdr , output reg wdr , output reg [7:0] wd , output halt);
     // ISA OPCODES
-    localparam [7:0] OP_NOP = 8'h00, OP_HLT = 8'h01, OP_ADD = 8'h20, OP_SUB = 8'h21, OP_AND = 8'h22, OP_OR = 8'h23, OP_XOR = 8'h24, OP_CMP = 8'h25, OP_ADDI = 8'h28, OP_CMPI = 8'h29, OP_ADC = 8'h26, OP_SBC = 8'h27, OP_INC_A = 8'h30, OP_DEC_A = 8'h31, OP_NOT_A = 8'h32, OP_SHL_A = 8'h33, OP_SHR_A = 8'h34, OP_NEG_A = 8'h35, OP_SAR_A = 8'h36, OP_MUL = 8'h38, OP_DIV = 8'h39, OP_LD_ABS = 8'h50, OP_ST_ABS = 8'h51, OP_LD_HL = 8'h52, OP_ST_HL = 8'h53, OP_INC_HL = 8'h54, OP_DEC_HL = 8'h55, OP_PUSH_A = 8'h58, OP_POP_A = 8'h59, OP_CALL = 8'h5A, OP_RET = 8'h5B, OP_JMP = 8'h60, OP_JZ = 8'h61, OP_JNZ = 8'h62, OP_JC = 8'h63, OP_JNC = 8'h64, OP_JLT = 8'h65, OP_JGE = 8'h66, OP_LDI_BASE = 8'h10, OP_MOV_BASE = 8'h40;
+    localparam [7:0] OP_NOP = 8'h00, OP_HLT = 8'h01, OP_ADD = 8'h20, OP_SUB = 8'h21, OP_AND = 8'h22, OP_OR = 8'h23, OP_XOR = 8'h24, OP_CMP = 8'h25, OP_ADDI = 8'h28, OP_CMPI = 8'h29, OP_ADC = 8'h26, OP_SBC = 8'h27, OP_INC_A = 8'h30, OP_DEC_A = 8'h31, OP_NOT_A = 8'h32, OP_SHL_A = 8'h33, OP_SHR_A = 8'h34, OP_NEG_A = 8'h35, OP_SAR_A = 8'h36, OP_MUL = 8'h38, OP_DIV = 8'h39, OP_LD_ABS = 8'h50, OP_ST_ABS = 8'h51, OP_LD_HL = 8'h52, OP_ST_HL = 8'h53, OP_INC_HL = 8'h54, OP_DEC_HL = 8'h55, OP_PUSH_A = 8'h58, OP_POP_A = 8'h59, OP_CALL = 8'h5A, OP_RET = 8'h5B, OP_JMP = 8'h60, OP_JZ = 8'h61, OP_JNZ = 8'h62, OP_JC = 8'h63, OP_JNC = 8'h64, OP_JLT = 8'h65, OP_JGE = 8'h66, OP_LDI_BASE = 8'h10, OP_MOV_BASE = 8'h40, OP_EXEC = 8'h67;
         
     // STATES
     localparam [4:0] F0 = 5'd0, F1 = 5'd1, DCD = 5'd2, OP10 = 5'd3, OP11 = 5'd4, OP20 = 5'd5, OP21 = 5'd6, IMME = 5'd7, LD0 = 5'd8, LD1 = 5'd9, ST0 = 5'd10, PUSH = 5'd11, POP = 5'd12, CL0 = 5'd13, CL1 = 5'd14, CL2 = 5'd15, RET0 = 5'd16, RET1 = 5'd17, RET2 = 5'd18, RET3 = 5'd19, RET4 = 5'd20, RET5 = 5'd21, JUMP = 5'd22, MDST = 5'd23, MDWT = 5'd24, MDWB = 5'd25, MSG1 = 5'd26, MSG2 = 5'd27, MSG3 = 5'd28, HALT = 5'd29;
@@ -14,7 +14,7 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
     reg [15:0] pc, sp;
     reg fc, fz, fn, fv;
     reg [4:0] s;
-    reg [3:0] msg_idx;
+    reg [5:0] msg_idx;
     reg [7:0] msg;
 
     wire [7:0] alu_res, div_q, div_r;
@@ -23,6 +23,8 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
     wire alu_c, alu_v, alu_n, alu_z, mul_bz, div_bz;
     reg mul_cmd, div_cmd;
     wire [15:0] mul_res;
+
+    reg msel;
 
     alu dut1( .a(ra) , .b(alu_b) , .cin(fc) , .op(alu_op) , .result(alu_res) , .c(alu_c) , .z(alu_z) , .n(alu_n) , .v(alu_v) );
     mul8 dut2( .clk(clk) , .rstn(rstn) , .a(ra) , .b(rb) , .cmd(mul_cmd) , .result(mul_res) , .busy(mul_bz) );
@@ -44,7 +46,7 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
             fz <= 1'b0;
             fn <= 1'b0;
             fv <= 1'b0;
-            msg_idx <= 4'b0;
+            msg_idx <= 6'b0;
         end
         else begin
             case (s)
@@ -125,6 +127,11 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
                         OP_CALL : s <= OP10;
                         OP_RET : s <= RET0;
                         OP_MUL , OP_DIV : s <= MDST;
+                        OP_EXEC : begin
+                            msel <= 1'b1;
+                            msg_idx <= 6'd0;
+                            s <= MSG1;
+                        end
                         default : s <= F0;
                     endcase
                 end
@@ -237,7 +244,8 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
                     fc <= (ir == OP_MUL) ? (mul_res[15:8] != 8'd0) : (rb == 8'd0);
                     fv <= 1'b0;
                     if ((ir == OP_DIV) && (rb == 8'd0)) begin
-                        msg_idx <= 4'd0;
+                        msel <= 1'b0;
+                        msg_idx <= 6'd0;
                         s <= MSG1;
                     end
                     else s <= F0;
@@ -248,10 +256,10 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
                     else s <= MSG1;
                 end
                 MSG3 : begin
-                    if (msg_idx == 4'd8) begin
+                    if (msg == 8'h00) begin
                         s <= F0;
                     end else begin
-                        msg_idx <= msg_idx + 4'd1;
+                        msg_idx <= msg_idx + 6'd1;
                         s <= MSG1;
                     end
                 end
@@ -350,16 +358,35 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
             OP_NEG_A : alu_op = NEG;
             default : alu_op = AND;
         endcase
-        case (msg_idx)
-            4'd0 : msg = 8'h64;
-            4'd1 : msg = 8'h75;
-            4'd2 : msg = 8'h6D;
-            4'd3 : msg = 8'h62;
-            4'd4 : msg = 8'h61;
-            4'd5 : msg = 8'h73;
-            4'd6 : msg = 8'h73;
-            4'd7 : msg = 8'h0D;
-            4'd8 : msg = 8'h0A;
+        case ({msel, msg_idx})
+            7'd0  : msg = 8'h64;
+            7'd1  : msg = 8'h75;
+            7'd2  : msg = 8'h6D;
+            7'd3  : msg = 8'h62;
+            7'd4  : msg = 8'h61;
+            7'd5  : msg = 8'h73;
+            7'd6  : msg = 8'h73;
+            7'd7  : msg = 8'h0D;
+            7'd8  : msg = 8'h0A;
+
+            7'd64 : msg = 8'h54; // 'T'
+            7'd65 : msg = 8'h65; // 'e'
+            7'd66 : msg = 8'h73; // 's'
+            7'd67 : msg = 8'h73; // 's'
+            7'd68 : msg = 8'h38; // '8'
+            7'd69 : msg = 8'h76; // 'v'
+            7'd70 : msg = 8'h31; // '1'
+            7'd71 : msg = 8'h2F; // '/'
+            7'd72 : msg = 8'h56; // 'V'
+            7'd73 : msg = 8'h6F; // 'o'
+            7'd74 : msg = 8'h78; // 'x'
+            7'd75 : msg = 8'h2F; // '/'
+            7'd76 : msg = 8'h41; // 'A'
+            7'd77 : msg = 8'h74; // 't'
+            7'd78 : msg = 8'h43; // 'C'
+            7'd79 : msg = 8'h68; // 'h'
+            7'd80 : msg = 8'h0D; // '\r'
+            7'd81 : msg = 8'h0A; // '\n'
             default: msg = 8'h00;
         endcase
         mul_cmd = (s == MDST) && (ir == OP_MUL);
@@ -370,7 +397,3 @@ module cpu ( input clk , input rstn , input wire [15:0] rstvec , input [7:0] rd 
     wire _unused = &{1'b0, OP_LDI_BASE, OP_MOV_BASE, OP_NOP};
 endmodule
 `default_nettype wire
-
-// python3 tools/asm.py tools/prog.asm test/p.hex
-// iverilog -g2012 -o test/sim_build/cpu.vvp src/cpu.v src/alu.v src/mul8.v src/div8.v test/cpu_tb.v
-// vvp test/sim_build/cpu.vvp +prog=test/p.hex
