@@ -11,21 +11,165 @@ module tt_um_Tessera8 (
     input  wire       rst_n
 );
 
-    wire [15:0] cpu_addr;
-    wire [7:0]  cpu_wd;
-    wire [7:0]  cpu_rd;
-    wire        cpu_rdr;
-    wire        cpu_wdr;
-    wire        cpu_halt;
-    // ui_in[7] = write enable, ui_in[6:0] = address, uio_in = write data
-    assign uo_out  = {7'b0, cpu_halt};
+    wire [15:0] c_addr;
+    wire [7:0]  c_wd;
+    wire        c_rdr;
+    wire        c_wdr;
+    wire        c_halt;
+
+    wire [7:0]  bc_rd;
+    wire [8:0]  bs_addr;
+    wire        bs_we;
+    wire        bs_ena;
+    wire [7:0]  bs_wd;
+    wire        bu_txs;
+    wire [7:0]  bu_txd;
+    wire        bu_rxack;
+    wire        bg_we;
+    wire [3:0]  bg_addr;
+    wire [7:0]  bg_wd;
+
+    wire [7:0]  s_rd;
+
+    wire        s1_syout;
+    wire [4:0]  s2_syout;
+    wire        b_rx16;
+    wire        b_tx1;
+    wire        ut_txr;
+    wire [7:0]  ur_rxd;
+    wire        ur_rxr;
+    wire        ut_tx;
+
+    wire        ul_lda;
+    wire        ul_rxack;
+    wire        ul_txs;
+    wire [7:0]  ul_txd;
+    wire [7:0]  ul_mwd;
+    wire        ul_mwe;
+    wire [8:0]  ul_maddr;
+
+    wire [7:0]  g_rd;
+    wire [7:0]  g_otp;
+
+    assign uo_out  = {g_otp[5:0], c_halt | ul_lda, ut_tx};
     assign uio_out = 8'h00;
     assign uio_oe  = 8'h00;
 
-    sramw sr( .clk(clk) , .ena(cpu_rdr | cpu_wdr) , .we(cpu_wdr) , .addr(cpu_addr[8:0]) , .wd(cpu_wd) , .rd(cpu_rd) );
-    cpu ucpu( .clk(clk) , .rstn(rst_n) , .rstvec(16'h0000) , .rd(cpu_rd) , .addr(cpu_addr) , .rdr(cpu_rdr) , .wdr(cpu_wdr) , .wd(cpu_wd) , .halt(cpu_halt) );
+    sync2 #( .w(1), .rstv(1'b1) ) s1 (
+        .clk(clk),
+        .rstn(rst_n),
+        .asyin(ui_in[0]),
+        .syout(s1_syout)
+    );
 
-    wire _unused = &{ena, ui_in, uio_in, cpu_addr[15:9], 1'b0};
+    sync2 #( .w(5), .rstv(1'b0) ) s2 (
+        .clk(clk),
+        .rstn(rst_n),
+        .asyin(ui_in[7:3]),
+        .syout(s2_syout)
+    );
+
+    baud b (
+        .clk(clk),
+        .rstn(rst_n),
+        .bsel(ui_in[2:1]),
+        .rx16(b_rx16),
+        .tx1(b_tx1)
+    );
+
+    uarttx tx (
+        .clk(clk),
+        .rstn(rst_n),
+        .txt(b_tx1),
+        .txs(ul_lda ? ul_txs : bu_txs),
+        .txd(ul_lda ? ul_txd : bu_txd),
+        .tx(ut_tx),
+        .txr(ut_txr)
+    );
+
+    uartrx rx (
+        .clk(clk),
+        .rstn(rst_n),
+        .rx16(b_rx16),
+        .rx(s1_syout),
+        .rxack(ul_lda ? ul_rxack : bu_rxack),
+        .rxd(ur_rxd),
+        .rxr(ur_rxr)
+    );
+
+    uart_loader ul (
+        .clk(clk),
+        .rstn(rst_n),
+        .rxr(ur_rxr),
+        .txr(ut_txr),
+        .rxd(ur_rxd),
+        .lda(ul_lda),
+        .rxack(ul_rxack),
+        .txs(ul_txs),
+        .txd(ul_txd),
+        .mwd(ul_mwd),
+        .mwe(ul_mwe),
+        .maddr(ul_maddr)
+    );
+
+    sramw sr (
+        .clk(clk),
+        .ena(ul_lda ? ul_mwe : bs_ena),
+        .we(ul_lda ? ul_mwe : bs_we),
+        .addr(ul_lda ? ul_maddr : bs_addr),
+        .wd(ul_lda ? ul_mwd : bs_wd),
+        .rd(s_rd)
+    );
+
+    cpu ucpu (
+        .clk(clk),
+        .rstn(rst_n & ~ul_lda),
+        .rstvec(16'h0000),
+        .rd(bc_rd),
+        .addr(c_addr),
+        .rdr(c_rdr),
+        .wdr(c_wdr),
+        .wd(c_wd),
+        .halt(c_halt)
+    );
+
+    bus bs (
+        .clk(clk),
+        .rstn(rst_n),
+        .c_addr(c_addr),
+        .c_rdr(c_rdr),
+        .c_wdr(c_wdr),
+        .c_wd(c_wd),
+        .c_rd(bc_rd),
+        .s_addr(bs_addr),
+        .s_we(bs_we),
+        .s_ena(bs_ena),
+        .s_wd(bs_wd),
+        .s_rd(s_rd),
+        .u_txs(bu_txs),
+        .u_txd(bu_txd),
+        .u_txr(ut_txr),
+        .u_rxack(bu_rxack),
+        .u_rxr(ur_rxr),
+        .u_rxd(ur_rxd),
+        .g_we(bg_we),
+        .g_addr(bg_addr),
+        .g_wd(bg_wd),
+        .g_rd(g_rd)
+    );
+
+    gpio g (
+        .clk(clk),
+        .rstn(rst_n),
+        .we(bg_we),
+        .addr(bg_addr),
+        .wd(bg_wd),
+        .inp({3'b0, s2_syout}),
+        .rd(g_rd),
+        .otp(g_otp)
+    );
+
+    wire _unused = &{ena, ui_in, uio_in, c_addr[15:9], g_otp[7:6], 1'b0};
+
 endmodule
-
 `default_nettype wire

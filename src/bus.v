@@ -1,9 +1,11 @@
  `default_nettype none
-module bus ( input clk , input rstn ,
-    input [15:0] c_addr , input c_rdr , input c_wdr , input [7:0] c_wd , output [7:0] c_rd ,
-    output reg [8:0] s_addr , output reg s_we , output reg s_ena , output reg [7:0] s_wd , input [7:0] s_rd ,
-    output reg u_txs , output reg [7:0] u_txd , input u_txr , output reg u_rxack , input u_rxr , input [7:0] u_rxd , 
-    output reg g_we , output reg [3:0] g_addr , output reg [7:0] g_wd ,input [7:0] g_rd );
+module bus (
+    input clk, input rstn,
+    input [15:0] c_addr, input c_rdr, input c_wdr, input [7:0] c_wd, output [7:0] c_rd,
+    input [7:0] s_rd, output reg [8:0] s_addr, output reg s_we, output reg s_ena, output reg [7:0] s_wd,
+    input u_txr, input u_rxr, input [7:0] u_rxd, output reg u_txs, output reg [7:0] u_txd, output reg u_rxack,
+    input [7:0] g_rd, output reg g_we, output reg [3:0] g_addr, output reg [7:0] g_wd
+);
 
     reg ex_s;
     reg [7:0] mmio_rd;

@@ -12,7 +12,7 @@ module mul8 (input clk, input rstn, input [7:0] a, input [7:0] b, input cmd, out
             s <= 1'd0;
         end
         else begin
-            as <= cmd & s==1'b0 ? a : as;
+            as <= (cmd && (s == 1'b0)) ? a : as;
             result <= s==1'b0 ? (cmd ? {{8{1'b0}} , b} : result) : {sum, result[7:1]};
             s <= ns;
             st <= s==1'b1 ? st + 3'd1 : 3'b0;

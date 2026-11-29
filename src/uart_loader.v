@@ -63,9 +63,9 @@ module uart_loader ( input clk , input rstn ,
         mwd = rxd;
         maddr = bc[8:0];
         txd = 8'hAA;
-        rxack = (rxr & (s == W | s == LENLO | s == LENHI | s == RCV)) ? 1'b1 : 1'b0;
-        mwe = (rxr & (s == RCV) & (bc[15:9] == 7'd0)) ? 1'b1 : 1'b0;
-        txs = (txr & (s == SACK)) ? 1'b1 : 1'b0;
+        rxack = (rxr && (s == W || s == LENLO || s == LENHI || s == RCV)) ? 1'b1 : 1'b0;
+        mwe = (rxr && (s == RCV) && (bc[15:9] == 7'd0)) ? 1'b1 : 1'b0;
+        txs = (txr && (s == SACK)) ? 1'b1 : 1'b0;
     end
 
 endmodule

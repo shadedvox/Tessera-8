@@ -1,5 +1,9 @@
 `default_nettype none
-module gpio (input clk , input rstn , input we , input [3:0] addr , input [7:0] wd , input [7:0] inp , output reg [7:0] rd , output reg [7:0] otp);
+module gpio (
+    input clk, input rstn,
+    input we, input [3:0] addr, input [7:0] wd, output reg [7:0] rd,
+    input [7:0] inp, output reg [7:0] otp
+);
     reg [15:0] cyc;
 
     always @(posedge clk) begin
@@ -9,7 +13,7 @@ module gpio (input clk , input rstn , input we , input [3:0] addr , input [7:0] 
         end
         else begin
             cyc <= cyc + 16'd1;
-            if (we & addr == 4'h2) begin
+            if (we && (addr == 4'h2)) begin
                 otp <= wd;
             end
         end
