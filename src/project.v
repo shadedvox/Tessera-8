@@ -31,6 +31,9 @@ module tt_um_Tessera8 (
     wire [3:0]  bt_addr;
     wire [7:0]  bt_wd;
     wire        bt_we;
+    wire [3:0]  bi_addr;
+    wire [7:0]  bi_wd;
+    wire        bi_we;
 
     wire [7:0]  s_rd;
 
@@ -59,7 +62,17 @@ module tt_um_Tessera8 (
     wire        t_pwmo;
     wire        t_pwme;
 
+    wire [7:0]  i_rd;
+    wire        i_en;
+    wire        i_sda_out;
+    wire        i_scl;
+
+    wire [7:0] g_uio_oe;
+    wire [7:0] g_uio_out;
+
     assign uo_out  = {t_pwme ? t_pwmo : g_otp[5] , g_otp[4:0], c_halt | ul_lda, ut_tx};
+    assign uio_out = {g_uio_out[7:2], i_en ? 2'b00 : g_uio_out[1:0]};
+    assign uio_oe  = {g_uio_oe[7:2],  i_en ? {~i_scl, ~i_sda_out} : g_uio_oe[1:0]};
 
     sync2 #( .w(1), .rstv(1'b1) ) s1 (
         .clk(clk),
@@ -172,7 +185,12 @@ module tt_um_Tessera8 (
         .t_we(bt_we),
         .t_addr(bt_addr),
         .t_wd(bt_wd),
-        .t_rd(t_rd)
+        .t_rd(t_rd),
+        .i_we(bi_we),
+        .i_addr(bi_addr),
+        .i_wd(bi_wd),
+        .i_rd(i_rd)
+
     );
 
     gpio g (
@@ -185,8 +203,8 @@ module tt_um_Tessera8 (
         .rd(g_rd),
         .otp(g_otp),
         .uio_in(s3_syout),
-        .uio_oe(uio_oe),
-        .uio_out(uio_out)
+        .uio_oe(g_uio_oe),
+        .uio_out(g_uio_out)
     );
 
     timer t (
@@ -198,6 +216,19 @@ module tt_um_Tessera8 (
         .rd(t_rd),
         .pwmo(t_pwmo),
         .pwme(t_pwme)
+    );
+
+    i2c i (
+        .clk(clk),
+        .rstn(rst_n),
+        .we(bi_we),
+        .addr(bi_addr),
+        .wd(bi_wd),
+        .rd(i_rd),
+        .sda_in(s3_syout[0]),
+        .sda_out(i_sda_out),
+        .scl_out(i_scl),
+        .i2c_en(i_en)
     );
 
     wire _unused = &{ena, ui_in, c_addr[15:9], g_otp[7:6], 1'b0};

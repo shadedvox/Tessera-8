@@ -5,7 +5,8 @@ module bus (
     input [7:0] s_rd, output reg [8:0] s_addr, output reg s_we, output reg s_ena, output reg [7:0] s_wd,
     input u_txr, input u_rxr, input [7:0] u_rxd, output reg u_txs, output reg [7:0] u_txd, output reg u_rxack,
     input [7:0] g_rd, output reg g_we, output reg [3:0] g_addr, output reg [7:0] g_wd,
-    input [7:0] t_rd, output reg t_we, output reg [3:0] t_addr, output reg [7:0] t_wd 
+    input [7:0] t_rd, output reg t_we, output reg [3:0] t_addr, output reg [7:0] t_wd,
+    input [7:0] i_rd, output reg i_we, output reg [3:0] i_addr, output reg [7:0] i_wd 
 );
 
     reg ex_s;
@@ -24,6 +25,9 @@ module bus (
         t_we = 1'b0;
         t_addr = 4'b0; 
         t_wd  = 8'b0;
+        i_we = 1'b0;
+        i_addr = 4'b0; 
+        i_wd  = 8'b0;
 
         if (c_addr[15:9] == 7'd0) begin
             s_ena = c_rdr | c_wdr;
@@ -48,6 +52,11 @@ module bus (
                     t_wd = c_wd;
                     t_we = c_wdr;
                 end
+                8'h2? : begin
+                    i_addr = c_addr[3:0];
+                    i_wd = c_wd;
+                    i_we = c_wdr;
+                end
                 default : ;
             endcase
         end
@@ -65,6 +74,7 @@ module bus (
                 16'hFF01 : mmio_rd <= {6'b0, u_txr, u_rxr};
                 16'hFF02 , 16'hFF03 , 16'hFF04 , 16'hFF05 , 16'hFF06 , 16'hFF07 , 16'hFF08 : mmio_rd <= g_rd;
                 16'hFF1? : mmio_rd <= t_rd;
+                16'hFF2? : mmio_rd <= i_rd;
                 default : mmio_rd <= 8'h00;
             endcase
         end
