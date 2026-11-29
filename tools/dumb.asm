@@ -1,0 +1,5 @@
+LDI A, 81
+LDI B, 00
+DIV
+EXEC
+HLT

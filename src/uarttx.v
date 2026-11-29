@@ -1,7 +1,7 @@
 `default_nettype none
 module uarttx ( input clk , input rstn , input txt , input txs , input [7:0] txd , output reg tx , output wire txr);
-    localparam IDL = 2'd0, GO = 2'd1 , DAT = 2'd2 , STOP = 2'd3; 
-    reg [1:0] s;
+    localparam IDL = 3'd0, SYNC = 3'd1, GO = 3'd2 , DAT = 3'd3 , STOP = 3'd4; 
+    reg [2:0] s;
     reg [7:0] sr;
     reg [2:0] c;
 
@@ -19,9 +19,14 @@ module uarttx ( input clk , input rstn , input txt , input txs , input [7:0] txd
                     if (txs) begin
                         sr <= txd;
                         c <= 3'd0;
-                        s <= GO;
+                        s <= SYNC;
                     end
                     else s <= IDL;
+                end
+                SYNC : begin
+                    tx <= 1'b1;
+                    if (txt) s <= GO;
+                    else s <= SYNC;
                 end
                 GO : begin
                     tx <= 1'b0;
@@ -45,6 +50,7 @@ module uarttx ( input clk , input rstn , input txt , input txs , input [7:0] txd
                     if (txt) s <= IDL;
                     else s <= STOP;
                 end
+                default : ;
             endcase
         end
     end

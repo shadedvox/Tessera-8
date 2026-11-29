@@ -46,15 +46,16 @@ module systb();
     reg [7:0] rxb;
     integer j;
     always begin
-        wait(uo_out[0] == 1'b0)
-        #(BITP + BITP/2);
-        for (j = 0 ; j<8 ; j = j+1) begin
-            rxb[j] = uo_out[0];
-            #BITP;
+        @(negedge uo_out[0]);
+        if (rst_n == 1'b1) begin
+            #(BITP + BITP/2);
+            for (j = 0; j < 8; j = j + 1) begin
+                rxb[j] = uo_out[0];
+                #BITP;
+            end
+            $write("%c", rxb);
+            $fflush();
         end
-        $write("%c" , rxb);
-        $fflush();
-        wait (uo_out[0] == 1'b1);
     end
 
     integer i;
