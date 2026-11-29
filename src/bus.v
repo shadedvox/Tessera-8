@@ -33,7 +33,7 @@ module bus (
                     u_txs = c_wdr;
                     u_rxack = c_rdr;
                 end
-                8'h02 , 8'h03 , 8'h04 , 8'h05 : begin
+                8'h02 , 8'h03 , 8'h04 , 8'h05 , 8'h06 , 8'h07 , 8'h08 : begin
                     g_addr = c_addr[3:0];
                     g_wd = c_wd;
                     g_we = c_wdr;
@@ -53,7 +53,7 @@ module bus (
             case (c_addr)
                 16'hFF00 : mmio_rd <= u_rxd;
                 16'hFF01 : mmio_rd <= {6'b0, u_txr, u_rxr};
-                16'hFF02 , 16'hFF03 , 16'hFF04 , 16'hFF05 : mmio_rd <= g_rd;
+                16'hFF02 , 16'hFF03 , 16'hFF04 , 16'hFF05 , 16'hFF06 , 16'hFF07 , 16'hFF08 : mmio_rd <= g_rd;
                 default : mmio_rd <= 8'h00;
             endcase
         end

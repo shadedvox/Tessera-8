@@ -67,7 +67,7 @@ module systb();
 
         ena = 1;
         ui_in = 8'b00000001;
-        uio_in = 8'h00;
+        uio_in = 8'h3C;
         rst_n = 0;
 
         force uut.ul.lda = 1'b0;

@@ -1,5 +1,31 @@
-LDI A, 42
+LDI A, 0xFF
+ST 0xFF07
+
+LDI A, 0xAA
+ST 0xFF06
+LDI A, 0x10
+delay1:
+DEC A
+JNZ delay1
+
+LDI A, 0x55
+ST 0xFF06
+LDI A, 0x10
+delay2:
+DEC A
+JNZ delay2
+
+LDI A, 0x00
+ST 0xFF07
+
+LD 0xFF08
+CMPI 0x3C
+JZ pass
+
 LDI B, 0
 DIV
+HLT
+
+pass:
 EXEC
 HLT

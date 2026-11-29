@@ -33,6 +33,7 @@ module tt_um_Tessera8 (
 
     wire        s1_syout;
     wire [4:0]  s2_syout;
+    wire [7:0]  s3_syout;
     wire        b_rx16;
     wire        b_tx1;
     wire        ut_txr;
@@ -52,8 +53,6 @@ module tt_um_Tessera8 (
     wire [7:0]  g_otp;
 
     assign uo_out  = {g_otp[5:0], c_halt | ul_lda, ut_tx};
-    assign uio_out = 8'h00;
-    assign uio_oe  = 8'h00;
 
     sync2 #( .w(1), .rstv(1'b1) ) s1 (
         .clk(clk),
@@ -67,6 +66,13 @@ module tt_um_Tessera8 (
         .rstn(rst_n),
         .asyin(ui_in[7:3]),
         .syout(s2_syout)
+    );
+
+    sync2 #( .w(8), .rstv(1'b0) ) s3 (
+        .clk(clk),
+        .rstn(rst_n),
+        .asyin(uio_in),
+        .syout(s3_syout)
     );
 
     baud b (
@@ -166,10 +172,13 @@ module tt_um_Tessera8 (
         .wd(bg_wd),
         .inp({3'b0, s2_syout}),
         .rd(g_rd),
-        .otp(g_otp)
+        .otp(g_otp),
+        .uio_in(s3_syout),
+        .uio_oe(uio_oe),
+        .uio_out(uio_out)
     );
 
-    wire _unused = &{ena, ui_in, uio_in, c_addr[15:9], g_otp[7:6], 1'b0};
+    wire _unused = &{ena, ui_in, c_addr[15:9], g_otp[7:6], 1'b0};
 
 endmodule
 `default_nettype wire

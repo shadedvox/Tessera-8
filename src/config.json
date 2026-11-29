@@ -61,6 +61,7 @@
   "PDN_MACRO_CONNECTIONS": [
     "sr.u_sram VDD VSS VDD VSS"
   ],
+  "FP_PDN_MACRO_HOOKS": "sr.u_sram VDD VSS VDD VSS",
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "meta": {
     "flow": "Classic"
@@ -76,6 +77,5 @@
   "MAGIC_EXT_ABSTRACT": true,
   "ERROR_ON_MAGIC_DRC": false,
   "ERROR_ON_ILLEGAL_OVERLAPS": false,
-  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
-  "FP_PDN_MACRO_HOOKS": "sr.u_sram VDD VSS VDD VSS"
+  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout"
 }
