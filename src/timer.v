@@ -7,7 +7,7 @@ module timer (
     reg [15:0] cnt, top, cmp;
     reg [7:0] pres, scnt;
     reg t_en, ovf;
-
+    reg pwm_q;
 
     always @(posedge clk) begin
         if (~rstn) begin
@@ -19,12 +19,15 @@ module timer (
             t_en <= 1'b0;
             pwme <= 1'b0;
             ovf <= 1'b0;
+            pwm_q <= 1'b0;
         end
         else begin
+            pwm_q <= pwme && (cnt < cmp);
+
             if (t_en) begin
-                if (scnt >= pres) begin
+                if (scnt == pres) begin
                     scnt <= 8'd0;
-                    if (cnt >= top) begin
+                    if (cnt == top) begin
                         cnt <= 16'd0;
                         ovf <= 1'b1;
                     end
@@ -38,18 +41,24 @@ module timer (
                         cnt <= 16'd0;
                         scnt <= 8'd0;
                     end
-                    4'h2 : top[7:0] <= wd;
-                    4'h3 : top[15:8] <= wd;
+                    4'h2 : begin
+                        top[7:0] <= wd;
+                        cnt <= 16'd0;
+                    end
+                    4'h3 : begin
+                        top[15:8] <= wd;
+                        cnt <= 16'd0;
+                    end
                     4'h4 : cmp[7:0] <= wd;
                     4'h5 : cmp[15:8] <= wd;
                     4'h6 : begin
                         t_en <= wd[0];
                         pwme <= wd[1];
-                        ovf <= wd[7] ? 1'b0 : ovf;
+                        if (wd[7]) ovf <= 1'b0;
                     end
                     4'h7 : begin
                         pres <= wd;
-                        scnt <= 8'd0; 
+                        scnt <= 8'd0;
                     end
                     default : ;
                 endcase
@@ -71,7 +80,7 @@ module timer (
         endcase
     end
 
-    assign pwmo = pwme && (cnt < cmp);
+    assign pwmo = pwm_q;
 
 endmodule
 `default_nettype wire
