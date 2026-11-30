@@ -20,22 +20,22 @@
   "FP_MACRO_VERTICAL_HALO": 15,
   "PL_TARGET_DENSITY_PCT": 55,
   "SYNTH_STRATEGY": "DELAY 0",
-"MACROS": {
-    "gf180mcu_fd_ip_sram__sram512x8m8wm1": {
-      "gds": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram_sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.gds"],
-      "lef": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram_sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.lef"],
-      "nl": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram_sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.v"],
-      "lib": {
-        "*": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram_sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_3v30.lib"]
-      },
-      "instances": {
-        "sr.u_sram": {
-          "location": [30, 30],
-          "orientation": "N"
+  "MACROS": {
+      "gf180mcu_fd_ip_sram__sram512x8m8wm1": {
+        "gds": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.gds"],
+        "lef": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.lef"],
+        "nl": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.v"],
+        "lib": {
+          "*": ["dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_3v30.lib"]
+        },
+        "instances": {
+          "sr.u_sram": {
+            "location": [30, 30],
+            "orientation": "N"
+          }
         }
       }
-    }
-  },
+    },
   
   "VERILOG_INCLUDE_DIRS": ["dir::gf180mcu_fd_ip_sram"],
   "PDN_MACRO_CONNECTIONS": [
