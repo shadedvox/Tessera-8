@@ -22,11 +22,11 @@
   "SYNTH_STRATEGY": "DELAY 0",
   "MACROS": {
     "gf180mcu_fd_ip_sram__sram512x8m8wm1": {
-      "gds": ["dir::macros/gf180mcu_fd_ip_sram__sram512x8m8wm1.gds"],
-      "lef": ["dir::macros/gf180mcu_fd_ip_sram__sram512x8m8wm1.lef"],
-      "nl": ["dir::macros/gf180mcu_fd_ip_sram__sram512x8m8wm1.v"],
+      "gds": ["dir::gf180mcu_fd_ip_sram/gf180mcu_fd_ip_sram__sram512x8m8wm1.gds"],
+      "lef": ["dir::gf180mcu_fd_ip_sram/gf180mcu_fd_ip_sram__sram512x8m8wm1.lef"],
+      "nl": ["dir::gf180mcu_fd_ip_sram/gf180mcu_fd_ip_sram__sram512x8m8wm1.v"],
       "lib": {
-        "*": ["dir::macros/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_3v30.lib"]
+        "*": ["dir::gf180mcu_fd_ip_sram/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_3v30.lib"]
       },
       "instances": {
         "sr.u_sram": {
@@ -36,6 +36,8 @@
       }
     }
   },
+  
+  "VERILOG_INCLUDE_DIRS": ["dir::gf180mcu_fd_ip_sram"],
   "PDN_MACRO_CONNECTIONS": [
     "sr.u_sram VDD VSS VDD VSS"
   ],
@@ -43,15 +45,13 @@
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
-  "VERILOG_INCLUDE_DIRS": ["dir::macros"],
-  "FP_PDN_MACRO_HOOKS": "sr.u_sram VDD VSS VDD VSS",
   "GND_NETS": [
     "VSS"
   ],
   "VDD_NETS": [
     "VDD"
   ],
-  "FP_PDN_MULTILAYER": false,
+  "PDN_MULTILAYER": false,
   "RT_MAX_LAYER": "Metal4",
   "DIE_AREA": null,
   "FP_SIZING": "relative",
