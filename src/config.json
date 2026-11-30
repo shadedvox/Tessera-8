@@ -59,5 +59,6 @@
   "DIE_AREA": null,
   "FP_SIZING": "relative",
   "FP_CORE_UTIL": 50,
-  "SYNTH_AUTONAME": 0
+  "SYNTH_AUTONAME": 0,
+  "FP_PDN_MACRO_HOOKS": "sr.u_sram VDD VDD VSS VSS"
 }
