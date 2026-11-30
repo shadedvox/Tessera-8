@@ -15,10 +15,10 @@ module sramw ( input clk , input ena , input we , input wire [8:0] addr , input 
     assign sram_q = fpga_q;
 
 `elsif __pnr__
-    wire VDD;
-    wire VSS;
+    /*wire VDD;
+    wire VSS; */
     gf180mcu_fd_ip_sram__sram512x8m8wm1 u_sram (
-        .VDD(VDD), .VSS(VSS), .CLK(clk),
+        /*.VDD(VDD), .VSS(VSS),*/.CLK(clk),
         .CEN(~(ena)), .GWEN(~we), .WEN(8'h00),
         .A(addr), .D(wd), .Q(sram_q)
     );
