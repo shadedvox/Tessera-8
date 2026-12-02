@@ -43,6 +43,7 @@ module tt_um_Tessera8 (
     wire        s1_syout;
     wire [4:0]  s2_syout;
     wire [7:0]  s3_syout;
+    wire [1:0]  bsel_sync;
     wire        b_rx16;
     wire        b_tx1;
     wire        ut_txr;
@@ -76,7 +77,6 @@ module tt_um_Tessera8 (
     wire        sp_csn;
     wire        sp_en;
 
-
     wire [7:0] g_uio_oe;
     wire [7:0] g_uio_out;
 
@@ -105,10 +105,17 @@ module tt_um_Tessera8 (
         .syout(s3_syout)
     );
 
+    sync2 #( .w(2), .rstv(1'b0) ) s4 (
+        .clk(clk),
+        .rstn(rst_n),
+        .asyin(ui_in[2:1]),
+        .syout(bsel_sync)
+    );
+
     baud b (
         .clk(clk),
         .rstn(rst_n),
-        .bsel(ui_in[2:1]),
+        .bsel(bsel_sync),
         .rx16(b_rx16),
         .tx1(b_tx1)
     );

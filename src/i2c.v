@@ -54,9 +54,11 @@ module i2c (
                                 2'd0 : sda_out <= is_rx ? 1'b1 : shreg[7];
                                 2'd1 : begin
                                     scl_out <= 1'b1;
+                                end
+                                2'd2 : begin
+                                    scl_out <= 1'b1;
                                     shreg <= {shreg[6:0], sda_in};
                                 end
-                                2'd2 : scl_out <= 1'b1;
                                 2'd3 : begin
                                     scl_out <= 1'b0;
                                     if (bcnt == 3'd0) s <= ACK;
@@ -69,9 +71,11 @@ module i2c (
                                 2'd0 : sda_out <= is_rx ? ack_s : 1'b1;
                                 2'd1 : begin
                                     scl_out <= 1'b1;
+                                end
+                                2'd2 : begin
+                                    scl_out <= 1'b1;
                                     ack_er <= is_rx ? ack_er : sda_in;
                                 end
-                                2'd2 : scl_out <= 1'b1;
                                 2'd3 : begin
                                     scl_out <= 1'b0;
                                     bz <= 1'b0;

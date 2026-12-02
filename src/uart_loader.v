@@ -20,7 +20,7 @@ module uart_loader ( input clk , input rstn ,
             case (s)
                 W : begin
                     lda <= 1'b1;
-                    if (rxr & (rxd == 8'h55)) s <= LENLO;
+                    if (rxr & (rxd == 8'hA5)) s <= LENLO;
                     else s <= W;
                 end
                 LENLO : begin
@@ -62,7 +62,7 @@ module uart_loader ( input clk , input rstn ,
     always @(*) begin
         mwd = rxd;
         maddr = bc[8:0];
-        txd = 8'hAA;
+        txd = 8'h06;
         rxack = (rxr && (s == W || s == LENLO || s == LENHI || s == RCV)) ? 1'b1 : 1'b0;
         mwe = (rxr && (s == RCV) && (bc[15:9] == 7'd0)) ? 1'b1 : 1'b0;
         txs = (txr && (s == SACK)) ? 1'b1 : 1'b0;
