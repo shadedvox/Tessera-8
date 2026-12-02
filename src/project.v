@@ -34,6 +34,9 @@ module tt_um_Tessera8 (
     wire [3:0]  bi_addr;
     wire [7:0]  bi_wd;
     wire        bi_we;
+    wire [3:0]  bsp_addr;
+    wire [7:0]  bsp_wd;
+    wire        bsp_we;
 
     wire [7:0]  s_rd;
 
@@ -67,12 +70,19 @@ module tt_um_Tessera8 (
     wire        i_sda_out;
     wire        i_scl;
 
+    wire [7:0]  spi_rd;
+    wire        sp_mosi;
+    wire        sp_sck;
+    wire        sp_csn;
+    wire        sp_en;
+
+
     wire [7:0] g_uio_oe;
     wire [7:0] g_uio_out;
 
     assign uo_out  = {t_pwme ? t_pwmo : g_otp[5] , g_otp[4:0], c_halt | ul_lda, ut_tx};
-    assign uio_out = {g_uio_out[7:2], i_en ? 2'b00 : g_uio_out[1:0]};
-    assign uio_oe  = {g_uio_oe[7:2],  i_en ? {~i_scl, ~i_sda_out} : g_uio_oe[1:0]};
+    assign uio_out = {g_uio_out[7:6], sp_en ? {sp_csn, 1'b0, sp_mosi, sp_sck} : g_uio_out[5:2], i_en ? 2'b00 : g_uio_out[1:0]};
+    assign uio_oe  = {g_uio_oe[7:6], sp_en ? 4'b1011 : g_uio_oe[5:2], i_en ? {~i_scl, ~i_sda_out} : g_uio_oe[1:0]};
 
     sync2 #( .w(1), .rstv(1'b1) ) s1 (
         .clk(clk),
@@ -189,8 +199,11 @@ module tt_um_Tessera8 (
         .i_we(bi_we),
         .i_addr(bi_addr),
         .i_wd(bi_wd),
-        .i_rd(i_rd)
-
+        .i_rd(i_rd),
+        .spi_we(bsp_we),
+        .spi_addr(bsp_addr),
+        .spi_wd(bsp_wd),
+        .spi_rd(spi_rd)
     );
 
     gpio g (
@@ -229,6 +242,20 @@ module tt_um_Tessera8 (
         .sda_out(i_sda_out),
         .scl_out(i_scl),
         .i2c_en(i_en)
+    );
+
+    spi sp (
+        .clk(clk),
+        .rstn(rst_n),
+        .we(bsp_we),
+        .addr(bsp_addr),
+        .wd(bsp_wd),
+        .rd(spi_rd),
+        .miso(s3_syout[4]),
+        .mosi(sp_mosi),
+        .sck(sp_sck),
+        .csn(sp_csn),
+        .spi_en(sp_en)
     );
 
     wire _unused = &{ena, ui_in, c_addr[15:9], g_otp[7:6], 1'b0};
