@@ -33,10 +33,10 @@ module baud ( input clk , input rstn , input [1:0] bsel , output reg rx16 , outp
     end
     always @(*) begin
         case (bsel)
-            2'd0 : lim = 9'd26;
-            2'd1 : lim = 9'd53;
-            2'd2 : lim = 9'd80;
-            2'd3 : lim = 9'd325;
+            2'd0 : lim = 9'd13;
+            2'd1 : lim = 9'd26;
+            2'd2 : lim = 9'd20;
+            2'd3 : lim = 9'd162;
         endcase
     end
 endmodule

@@ -1,26 +1,5 @@
-LDI A, 0x02
-ST 0xFF22
-
-LDI A, 0x03
-ST 0xFF21
-wait_start:
-LD 0xFF21
-CMPI 0x03
-JZ wait_start
-
-LDI A, 0xA0
-ST 0xFF20
-wait_tx:
-LD 0xFF21
-CMPI 0x03
-JZ wait_tx
-
-LDI A, 0x05
-ST 0xFF21
-wait_stop:
-LD 0xFF21
-CMPI 0x03
-JZ wait_stop
-
+LDI A, 0x0A    ; Load 10 into A
+LDI B, 0x00    ; Load 0 into B
+DIV            ; Hardware should trap, abort, and TX "DIV0"
 EXEC
 HLT

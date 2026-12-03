@@ -12,21 +12,24 @@ module systb();
     wire [7:0] uio_oe;
 
     tt_um_Tessera8 uut (
-        .ui_in  (ui_in),    // Dedicated inputs
-        .uo_out (uo_out),   // Dedicated outputs
-        .uio_in (uio_in),   // IOs: Input path
-        .uio_out(uio_out),  // IOs: Output path
-        .uio_oe (uio_oe),   // IOs: Enable path (active high: 0=input, 1=output)
-        .ena    (ena),      // enable - goes high when design is selected
-        .clk    (clk),      // clock
-        .rst_n  (rst_n)     // not reset
+        .ui_in  (ui_in),
+        .uo_out (uo_out),
+        .uio_in (uio_in),
+        .uio_out(uio_out),
+        .uio_oe (uio_oe),
+        .ena    (ena),
+        .clk    (clk),
+        .rst_n  (rst_n)
     );
+
+    localparam CLKHALF = 20;
+    localparam LIMP1 = 27;
+    localparam BITP = 2 * CLKHALF * 16 * LIMP1;
 
     initial begin
         clk = 0;
-        forever #10 clk = ~clk;
+        forever #CLKHALF clk = ~clk;
     end
-    localparam BITP = 8640;
 
     task send_byte;
         input [7:0] d;
@@ -53,33 +56,61 @@ module systb();
                 rxb[j] = uo_out[0];
                 #BITP;
             end
-            $write("%c", rxb);
-            $fflush();
+            if (rxb != 8'h06) begin
+                $write("%c", rxb);
+                $fflush();
+            end
         end
     end
 
     integer i;
+    integer fd;
+    integer plen;
+    reg [7:0] prog [0:511];
 
     initial begin
+        #100_000_000;
+        $display("\n--- TIMEOUT: CPU never halted ---");
+        $finish;
+    end
+
+    initial begin
+        fd = $fopen("test/sim_build/system.vcd", "w");
+        if (fd == 0) $display("WARNING: test/sim_build does not exist, no waveform will be written");
+        else $fclose(fd);
         $dumpfile("test/sim_build/system.vcd");
         $dumpvars(0, systb);
-        for (i = 0 ; i<512 ; i = i+1) uut.sr.fpga_mem[i] = 8'h00;
-        $readmemh("test/p.hex" , uut.sr.fpga_mem);
+
+        fd = $fopen("test/p.hex", "r");
+        if (fd == 0) begin
+            $display("ERROR: test/p.hex not found, run vvp from the project root");
+            $finish;
+        end
+        else $fclose(fd);
+        $readmemh("test/p.hex" , prog);
+
+        plen = 0;
+        while (plen < 512 && (^prog[plen] !== 1'bx)) plen = plen + 1;
 
         ena = 1;
-        ui_in = 8'b00000001;
+        ui_in = 8'b00000011;
         uio_in = 8'h3C;
         rst_n = 0;
 
-        force uut.ul.lda = 1'b0;
         #100;
         rst_n = 1;
 
         $display("--- CPU Booting ---");
-        wait (uo_out[1] == 1'b1);
+        #(BITP * 2);
+        send_byte(8'hA5);
+        send_byte(plen[7:0]);
+        send_byte(plen[15:8]);
+        for (i = 0 ; i < plen ; i = i+1) send_byte(prog[i]);
+
+        wait (uut.c_halt == 1'b1);
+        #(BITP * 12);
         $display("\n--- CPU Halted ---");
 
-        #100000;
         $finish;
     end
 endmodule
