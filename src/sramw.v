@@ -29,9 +29,7 @@ module sramw (
         .WEN  (8'h00),
         .A    (addr),
         .D    (wd),
-        .Q    (rd),
-        .VDD  (1'b1),
-        .VSS  (1'b0)
+        .Q    (rd)
     );
 `endif
 
