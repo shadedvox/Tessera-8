@@ -46,8 +46,36 @@
       },
       "instances": {
         "sr.u_sram": {
-          "location": [45,45],
+          "location": [35,35],
           "orientation": "W"
+        }
+      }
+    },
+    "gf180mcu_fd_ip_sram__sram512x8m8wm2": {
+      "gds": [
+        "dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.gds"
+      ],
+      "lef": [
+        "dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1.lef"
+      ],
+      "vh": [
+        "dir::macros/gf180mcu_fd_ip_sram__sram512x8m8wm1.blackbox.v"
+      ],
+      "lib": {
+        "*_tt_025C_3v30": [
+          "dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_3v30.lib"
+        ],
+        "*_ss_125C_3v00": [
+          "dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1__ss_125C_3v00.lib"
+        ],
+        "*_ff_n40C_3v60": [
+          "dir::gf180mcu_fd_ip_sram/cells/gf180mcu_fd_ip_sram__sram512x8m8wm1/gf180mcu_fd_ip_sram__sram512x8m8wm1__ff_n40C_3v60.lib"
+        ]
+      },
+      "instances": {
+        "sr.u_sram": {
+          "location": [555,35],
+          "orientation": "E"
         }
       }
     }
