@@ -50,7 +50,7 @@
           "orientation": "W"
         },
         "sr.u_sram1": {
-          "location": [35,35],
+          "location": [530,35],
           "orientation": "W"
         }
       }
