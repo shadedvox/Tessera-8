@@ -1,4 +1,3 @@
-/*
 `default_nettype none
 module sramw ( 
     input  wire       clk, 
@@ -36,8 +35,8 @@ module sramw (
 
 endmodule
 `default_nettype wire
-*/
 
+/*
 `default_nettype none
 module sramw ( 
     input  wire       clk, 
@@ -90,3 +89,4 @@ module sramw (
 
 endmodule
 `default_nettype wire
+*/
