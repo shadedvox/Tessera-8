@@ -39,6 +39,7 @@ module tt_um_Tessera8 (
     wire        bsp_we;
 
     wire [7:0]  s_rd;
+    wire [7:0]  rom_rd;
 
     wire        s1_syout;
     wire [4:0]  s2_syout;
@@ -167,7 +168,7 @@ module tt_um_Tessera8 (
     cpu ucpu (
         .clk(clk),
         .rstn(rst_n & ~ul_lda),
-        .rstvec(16'h0000),
+        .rstvec(16'hF000),
         .rd(bc_rd),
         .addr(c_addr),
         .rdr(c_rdr),
@@ -210,7 +211,8 @@ module tt_um_Tessera8 (
         .spi_we(bsp_we),
         .spi_addr(bsp_addr),
         .spi_wd(bsp_wd),
-        .spi_rd(spi_rd)
+        .spi_rd(spi_rd),
+        .rm_rd(rom_rd)
     );
 
     gpio g (
@@ -265,7 +267,13 @@ module tt_um_Tessera8 (
         .spi_en(sp_en)
     );
 
-    wire _unused = &{ena, ui_in, c_addr[15:9], g_otp[7:6], 1'b0};
+    rom rm (
+        .addr(c_addr[8:0]),
+        .dat(rom_rd)
+    );
+
+    wire _unused = &{ena, ui_in, g_otp[7:6], 1'b0};
 
 endmodule
 `default_nettype wire
+

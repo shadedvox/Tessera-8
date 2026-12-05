@@ -7,7 +7,8 @@
         input [7:0] g_rd, output reg g_we, output reg [3:0] g_addr, output reg [7:0] g_wd,
         input [7:0] t_rd, output reg t_we, output reg [3:0] t_addr, output reg [7:0] t_wd,
         input [7:0] i_rd, output reg i_we, output reg [3:0] i_addr, output reg [7:0] i_wd,
-        input [7:0] spi_rd, output reg spi_we, output reg [3:0] spi_addr, output reg [7:0] spi_wd 
+        input [7:0] spi_rd, output reg spi_we, output reg [3:0] spi_addr, output reg [7:0] spi_wd,
+        input [7:0] rm_rd
     );
 
         reg ex_s;
@@ -79,6 +80,7 @@
             else begin
                 ex_s <= (c_addr[15:9] == 7'd0);
                 casez (c_addr)
+                    16'b1111_000?_????_???? : mmio_rd <= rm_rd;
                     16'hFF00 : mmio_rd <= u_rxd;
                     16'hFF01 : mmio_rd <= {6'b0, u_txr, u_rxr};
                     16'hFF02 , 16'hFF03 , 16'hFF04 , 16'hFF05 , 16'hFF06 , 16'hFF07 , 16'hFF08 : mmio_rd <= g_rd;
