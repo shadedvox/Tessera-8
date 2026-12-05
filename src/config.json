@@ -46,7 +46,7 @@
       },
       "instances": {
         "sr.u_sram": {
-          "location": [140,45],
+          "location": [25,25],
           "orientation": "W"
         }
       }
@@ -59,6 +59,7 @@
     "sr.u_sram VDD VSS VDD VSS"
   ],
   "FP_PDN_MACRO_HOOKS": "sr.u_sram VDD VSS VDD VSS",
+  "MACRO_PLACEMENT_HALO": [15, 15],
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "meta": {
     "flow": "Classic"
