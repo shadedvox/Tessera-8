@@ -52,6 +52,9 @@
       }
     }
   },
+  "VERILOG_DEFINES": [
+      "USE_GF180_SRAM"
+  ], 
   "PNR_EXCLUDED_CELL_FILE": "dir::pnr_exclude.cells",
   "PDN_CONNECT_MACROS_TO_GRID": true,
   "PDN_ENABLE_GLOBAL_CONNECTIONS": true,
