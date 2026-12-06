@@ -1,27 +1,14 @@
 `default_nettype none
-module sramw ( 
-    input  wire       clk, 
-    input  wire       ena, 
-    input  wire       we, 
-    input  wire [8:0] addr, 
-    input  wire [7:0] wd, 
+module sramw (
+    input  wire       clk,
+    input  wire       ena,
+    input  wire       we,
+    input  wire [8:0] addr,
+    input  wire [7:0] wd,
     output wire [7:0] rd
 );
 
-`ifdef SIM
-    reg [7:0] fpga_mem [0:511];
-    reg [7:0] fpga_q;
-    
-    always @(posedge clk) begin
-        if (ena) begin
-            if (we) fpga_mem[addr] <= wd;
-            else    fpga_q <= fpga_mem[addr];
-        end
-    end
-    
-    assign rd = fpga_q;
-
-`else
+`ifdef USE_GF180_SRAM
     gf180mcu_fd_ip_sram__sram512x8m8wm1 u_sram (
         .CLK  (clk),
         .CEN  (~ena),
@@ -31,6 +18,18 @@ module sramw (
         .D    (wd),
         .Q    (rd)
     );
+`else
+    reg [7:0] fpga_mem [0:511];
+    reg [7:0] fpga_q;
+
+    always @(posedge clk) begin
+        if (ena) begin
+            if (we) fpga_mem[addr] <= wd;
+            else    fpga_q <= fpga_mem[addr];
+        end
+    end
+
+    assign rd = fpga_q;
 `endif
 
 endmodule
