@@ -60,12 +60,12 @@
   "PDN_CONNECT_MACROS_TO_GRID": true,
   "PDN_ENABLE_GLOBAL_CONNECTIONS": true,
   "PDN_MACRO_CONNECTIONS": [
-    "sr.u_sram0 VDD VSS VDD VSS",
-    "sr.u_sram1 VDD VSS VDD VSS"
+    "sr.u_sram0 VPWR VGND VDD VSS",
+    "sr.u_sram1 VPWR VGND VDD VSS"
   ],
   "FP_PDN_MACRO_HOOKS": [
-    "sr.u_sram0 VDD VSS VDD VSS",
-    "sr.u_sram1 VDD VSS VDD VSS"
+    "sr.u_sram0 VPWR VGND VDD VSS",
+    "sr.u_sram1 VPWR VGND VDD VSS"
   ],
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "meta": {
