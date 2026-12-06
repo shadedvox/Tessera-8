@@ -46,12 +46,12 @@
       },
       "instances": {
         "sr.u_sram0": {
-          "location": [50,45],
-          "orientation": "N"
+          "location": [40,30],
+          "orientation": "W"
         },
         "sr.u_sram1": {
-          "location": [470,45],
-          "orientation": "N"
+          "location": [550,30],
+          "orientation": "E"
         }
       }
     }
